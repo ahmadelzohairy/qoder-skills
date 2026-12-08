@@ -82,7 +82,7 @@ Rules: every unit traces to the goal; `locked` is the default; activate only uni
 ```markdown
 # Toolset
 
-**Probe:** <date, host> — see probe.txt
+**Probe:** <date> · platform <os/arch> · host <name> — see probe.txt
 **Chosen at:** <date> · **Revisit at:** <gate id or trigger>
 
 ## Capabilities → tools

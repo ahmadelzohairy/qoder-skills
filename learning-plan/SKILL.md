@@ -51,17 +51,17 @@ Always put a **bridge gate** first when the baseline misses required background:
 
 Never copy a previous plan's stack. Probe what exists, derive what the subject demands, then choose and record. Do this once per plan, and re-check at each gate boundary or when a capability gap appears.
 
-**4a. Probe the host.** Run `scripts/probe_environment.sh > probe.txt`. It reports OS/arch, RAM, cores, disk, sudo, GPU, package managers, runtimes, document/math/slide tools, media tools, native graphics libs, containers, browsers, notebooks. Treat the output as evidence, not a wish list.
+**4a. Probe the host.** Run `scripts/probe_environment.sh > probe.txt`. It reports platform, OS, RAM, cores, disk, elevation, GPU, package managers, runtimes, document/math/slide tools, media tools, native graphics libs, containers, browsers, notebooks. Coverage is full on Linux/macOS and partial elsewhere; where a line is unavailable it prints `unknown` or `missing` — never guess. Also confirm which machine will actually run the session work: the plan may be made on one host and executed on another, so probe the execution host too.
 
 **4b. Derive capabilities from the subject, not products.** Ask what the learner must DO, then list capabilities: live coding loop, notebook exploration, math typesetting, diagrams, interactive visual, video/audio source material, writing feedback, spoken-language practice, hardware access, objective assessment. Each capability has several possible tools; pick per capability.
 
-**4c. Match capabilities to the probe.** Prefer installed tools that work; flag gaps as user-approved, user-space installs (no sudo). For each choice record rationale and a fallback. Some reusable patterns (choose, don't default):
+**4c. Match capabilities to the probe.** Prefer installed tools that work; flag gaps as user-approved installs through the platform's own package manager, user-space where elevation is unavailable. Do not assume an OS, shell, or filesystem convention — read them from the probe. For each choice record rationale and a fallback. Some reusable patterns (choose, don't default):
 
 - **Container:** one per plan. Markdown + code + slides + PDF → Quarto (or MkDocs Material); notes-first → Obsidian; notebook-heavy → a repo of `.ipynb` + Jupyter; docs/writing → a plain git repo or static site.
 - **Environment isolation:** language-specific (e.g. `uv` per unit for Python) or none when the subject has no runnable code.
 - **Objective grading:** tests when artifacts are code; rubrics, demo scripts, or checklists when they are not.
 - **State:** `progress.json` + `backlog.yaml` is a lightweight default, not a mandate; adapt fields to the subject.
-- **Media:** slides and visuals only if a capability needs them; large artifacts rendered outside the content tree (e.g. `/var/tmp` + symlink) when disk is tight.
+- **Media:** slides and visuals only if a capability needs them; large artifacts rendered outside the content tree (e.g. a scratch directory on a larger volume, symlinked back) when disk is tight.
 
 Universal rules regardless of stack: every visual must consume the learner's own data (decoration banned); no bespoke LMS; no local training on unsupported hardware; API budgets stated up front.
 
@@ -113,5 +113,5 @@ The learner ends with: one artifact or diff they produced, one objective check (
 ## Resources
 
 - [references/templates.md](references/templates.md) — MISSION, TOOLSET, backlog, progress, gate board, unit pack, session log, skill-evaluation rubric.
-- [scripts/probe_environment.sh](scripts/probe_environment.sh) — read-only host capability report (OS, GPU, sudo, runtimes, docs/media tools, graphics libs, containers).
+- [scripts/probe_environment.sh](scripts/probe_environment.sh) — read-only host capability report (platform, GPU, elevation, runtimes, docs/media tools, graphics libs, containers).
 - [scripts/inventory_playlist.sh](scripts/inventory_playlist.sh) — playlist inventory via yt-dlp (flat, durations, ids, total runtime).
