@@ -77,6 +77,52 @@ Rules: every unit traces to the goal; `locked` is the default; activate only uni
 }
 ```
 
+## TOOLSET.md
+
+```markdown
+# Toolset
+
+**Probe:** <date, host> — see probe.txt
+**Chosen at:** <date> · **Revisit at:** <gate id or trigger>
+
+## Capabilities → tools
+
+| Capability (what I must DO) | Tool | Status | Fallback | Why |
+|---|---|---|---|---|
+| <live code loop> | <tool> | installed / to-install / rejected | <alt> | <reason> |
+
+## Skills & extensions
+
+| Skill / plugin | Role | Invocation (auto / user-only) | Verified | Version |
+|---|---|---|---|---|
+| <name> | <authoring, retention, visuals, ...> | auto | loads | <v> |
+
+Division of labor: <authoring → X; retention → Y; visuals → Z>
+
+## Rejected
+
+- <candidate> — <reason>
+
+## Revisit triggers
+
+- <gate boundary / new machine / capability gap / install failure / pending update>
+```
+
+## Skill evaluation rubric
+
+Score each candidate; a `no` on any bold row is a reject.
+
+| Criterion | Question |
+|---|---|
+| **Mode coverage** | Does it serve a session mode this subject actually uses (watch/build/quiz/review)? |
+| **Overlap** | Duplicates or conflicts with an already-installed skill? |
+| **Permissions** | What does it run, read, install, or phone home? Third-party CLI execution needs explicit approval. |
+| Maintenance | Recent release, known version, public source? |
+| Degradation | Do sessions still work if it is absent or breaks? |
+| Invocation | Model-invocable or user-only? User-only skills cannot join the automatic loop. |
+
+Record install date, version, and any pending updates in `TOOLSET.md`. Re-verify that installed skills load at every gate boundary.
+
 ## Unit pack checklist
 
 Generated on demand, for the picked unit only:

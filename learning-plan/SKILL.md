@@ -1,6 +1,6 @@
 ---
 name: learning-plan
-description: Build an adaptive, goal-locked study plan for any course, playlist, book, or topic — fixed north-star goal and outcome gates, a dynamic per-session backlog, container/toolchain decisions, and a repeatable session loop. Use when the user wants to plan or restructure self-study of a subject, start a new course or book, convert a syllabus/playlist into a learning path, or replace a rigid schedule with a rolling plan.
+description: Build an adaptive, goal-locked study plan for any course, playlist, book, or topic — fixed north-star goal and outcome gates, a dynamic per-session backlog, environment probing plus skill/plugin onboarding chosen per subject, and a repeatable session loop. Use when the user wants to plan or restructure self-study of a subject, start a new course or book, convert a syllabus/playlist into a learning path, or replace a rigid schedule with a rolling plan.
 ---
 
 # Learning Plan
@@ -9,7 +9,7 @@ Turn any body of material (course, playlist, book, docs, topic) into a teaching 
 
 ## Core stance
 
-- Never produce a full multi-week plan up front. Fixed: goal, gates, coverage, constraints. Dynamic: phase order within limits, unit depth, readings, session pacing, project scope.
+- Never produce a full multi-week plan up front. Fixed: goal, gates, coverage, constraints. Dynamic: phase order within limits, unit depth, readings, session pacing, project scope — and the toolchain and skills, which are discovered per subject, never assumed from a prior plan.
 - Bias to action: at most one or two clarifying questions at a time, then propose a draft the user can correct.
 - Design for a working adult: build-first, one artifact per unit, readings optional, retention over coverage.
 - The user's own output is the grading instrument: artifacts, diffs, tests, rubrics — not self-assessment.
@@ -24,7 +24,7 @@ Collect in one short conversation (propose drafts, don't interrogate):
 4. **Constraints** — hardware, offline needs, budget (API credits), access locks, devices.
 5. **Success test** — the observable demonstration that the goal is met.
 
-Write the result to `MISSION.md` using [the template](references/templates.md#missionmd). Do not proceed past Step 2 until the goal is confirmed by the user.
+Write the result to `MISSION.md` using [the template](references/templates.md#missionmd). Do not proceed until the goal is confirmed by the user.
 
 ## Step 2 — Inventory the material
 
@@ -47,31 +47,34 @@ Define 3–6 **outcome gates** (not dates). Each gate has:
 
 Always put a **bridge gate** first when the baseline misses required background: design the shortest path to the first real unit, never a full prerequisite course. Gates are checked when one is in reach, never on a calendar.
 
-## Step 4 — Choose the container and toolchain
+## Step 4 — Onboard the environment dynamically
 
-Decide once, then stop re-litigating. Defaults:
+Never copy a previous plan's stack. Probe what exists, derive what the subject demands, then choose and record. Do this once per plan, and re-check at each gate boundary or when a capability gap appears.
 
-| Need | Default | Notes |
-|---|---|---|
-| Content + code + slides + PDF in one container | **Quarto project** | markdown-first, `quarto preview` serves the labs over HTTP |
-| Docs only, minimal tooling | MkDocs Material | no notebook execution |
-| Notes only | Obsidian vault | cannot run labs or execute code |
-| Python environments | `uv` | per-unit isolated envs, user-space installs |
-| Practice grading | `pytest` katas | tests grade the learner, not self-report |
-| Progress state | `progress.json` + `backlog.yaml` | dashboard renders from these |
-| Interactive visuals | single-file HTML consuming the learner's own data | decoration is banned: if it doesn't change a build decision, cut it |
-| Slides | Quarto/reveal.js or Marp | do not build PowerPoint by hand |
-| Video explainers | Remotion/Motion Canvas, optional | lowest ROI; skip unless a concept resists text+interaction |
+**4a. Probe the host.** Run `scripts/probe_environment.sh > probe.txt`. It reports OS/arch, RAM, cores, disk, sudo, GPU, package managers, runtimes, document/math/slide tools, media tools, native graphics libs, containers, browsers, notebooks. Treat the output as evidence, not a wish list.
 
-Rules: no bespoke LMS; no local model training on hardware that can't support it; prefer API mini-class models with a stated budget; render large media outside the content tree (e.g. `/var/tmp` with a symlink) when the host constrains root disk.
+**4b. Derive capabilities from the subject, not products.** Ask what the learner must DO, then list capabilities: live coding loop, notebook exploration, math typesetting, diagrams, interactive visual, video/audio source material, writing feedback, spoken-language practice, hardware access, objective assessment. Each capability has several possible tools; pick per capability.
 
-If the `teach`, `learn` (Agent Tutor), `visualizer`, or Jupyter notebook skills are installed, compose with them: `teach` = authoring (MISSION, lessons, learning records), `learn` = spaced retention and quizzes, `visualizer` = house style for explainers. Do not depend on them; degrade gracefully when absent.
+**4c. Match capabilities to the probe.** Prefer installed tools that work; flag gaps as user-approved, user-space installs (no sudo). For each choice record rationale and a fallback. Some reusable patterns (choose, don't default):
+
+- **Container:** one per plan. Markdown + code + slides + PDF → Quarto (or MkDocs Material); notes-first → Obsidian; notebook-heavy → a repo of `.ipynb` + Jupyter; docs/writing → a plain git repo or static site.
+- **Environment isolation:** language-specific (e.g. `uv` per unit for Python) or none when the subject has no runnable code.
+- **Objective grading:** tests when artifacts are code; rubrics, demo scripts, or checklists when they are not.
+- **State:** `progress.json` + `backlog.yaml` is a lightweight default, not a mandate; adapt fields to the subject.
+- **Media:** slides and visuals only if a capability needs them; large artifacts rendered outside the content tree (e.g. `/var/tmp` + symlink) when disk is tight.
+
+Universal rules regardless of stack: every visual must consume the learner's own data (decoration banned); no bespoke LMS; no local training on unsupported hardware; API budgets stated up front.
+
+**4d. Onboard skills and extensions.** First enumerate what is installed (skills list, plugins, MCP catalog). If a discovery capability exists — e.g. a `find-skills` skill, plugin marketplace, or extension search — search it for the subject's session modes; otherwise inspect installed ones only. Evaluate each candidate with the rubric in [references/templates.md](references/templates.md#skill-evaluation-rubric); reject anything redundant, unmaintained, permission-hungry, or overlapping another skill. Propose a short list with roles and division of labor, install only what the user approves, verify each loads, and note pending updates. Compose with what exists (authoring, retention/quizzing, visuals, notebooks) without depending on any single skill — every session must degrade gracefully if one is absent.
+
+**4e. Record and freeze.** Write `TOOLSET.md`: probe summary, capability→tool table, skills + roles, rejected candidates with reasons, and revisit triggers. Then stop re-litigating mid-gate.
 
 ## Step 5 — Write the plan artifacts
 
 Create, at minimum:
 
 - `MISSION.md` — goal, why, success test, constraints, budget band.
+- `TOOLSET.md` — probe summary, capability→tool choices, skills + roles, revisit triggers.
 - Gate board (dashboard page or `index.md`) — gates, pass tests, status. No calendar columns.
 - `backlog.yaml` — every unit with prereqs, effort band, deliverable, status.
 - `progress.json` — gate status, units done, hours log, last session, recalibration record.
@@ -90,7 +93,7 @@ Every session, in order:
 
 When a gate nears, run a 10-minute oral-exam round in chat: ask "why X over Y", require tradeoff reasoning, grade against the gate's pass test.
 
-**Recalibrate monthly:** compare hours logged vs. units done, update the horizon estimate, reorder the backlog. Never convert the estimate into promised dates.
+**Recalibrate monthly:** compare hours logged vs. units done, update the horizon estimate, reorder the backlog. Never convert the estimate into promised dates. At each gate boundary, re-check `TOOLSET.md`: re-probe on a new machine, confirm installed skills still load, and fill any capability gap the gate exposed.
 
 ## Step 7 — Reject these anti-patterns
 
@@ -98,7 +101,8 @@ When a gate nears, run a 10-minute oral-exam round in chat: ask "why X over Y", 
 - Watching without producing an artifact.
 - Decorative visuals that don't consume real data or change a decision.
 - Course fidelity (readings, peer review, quizzes) treated as mandatory when the goal is self-study.
-- Re-opening settled tool choices each session.
+- Re-opening settled tool choices each session — or the inverse: copying an earlier plan's stack onto a new subject without probing.
+- Bulk-installing skills or plugins without evaluation against the rubric and explicit user approval.
 - Reading lists as obligations; depth over breadth always wins.
 - Letting stale backlog items rot — prune, split, or reorder them.
 
@@ -108,5 +112,6 @@ The learner ends with: one artifact or diff they produced, one objective check (
 
 ## Resources
 
-- [references/templates.md](references/templates.md) — MISSION, backlog, progress, gate board, unit pack, session log.
+- [references/templates.md](references/templates.md) — MISSION, TOOLSET, backlog, progress, gate board, unit pack, session log, skill-evaluation rubric.
+- [scripts/probe_environment.sh](scripts/probe_environment.sh) — read-only host capability report (OS, GPU, sudo, runtimes, docs/media tools, graphics libs, containers).
 - [scripts/inventory_playlist.sh](scripts/inventory_playlist.sh) — playlist inventory via yt-dlp (flat, durations, ids, total runtime).
